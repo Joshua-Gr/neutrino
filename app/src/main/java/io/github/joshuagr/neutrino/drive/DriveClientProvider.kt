@@ -14,6 +14,7 @@ import me.proton.drive.sdk.LoggerProvider
 import me.proton.drive.sdk.ProtonDriveClient
 import me.proton.drive.sdk.ProtonDriveSdk
 import me.proton.drive.sdk.entity.ClientCreateRequest
+import me.proton.drive.sdk.entity.SecondLevelCacheConfiguration
 import java.io.File
 import java.security.MessageDigest
 import java.util.UUID
@@ -46,9 +47,11 @@ class DriveClientProvider(
             ClientCreateRequest(
                 baseUrl = "${ProtonApi.API_BASE}/",
                 loggerProvider = logger,
-                cachePath = cache.path,
                 uid = clientUid(),
-                cacheEncryptionKey = session.cacheKey,
+                secondLevelCache = SecondLevelCacheConfiguration(
+                    cachePath = cache.path,
+                    secretsEncryptionKey = session.cacheKey,
+                ),
             ),
         ).also { client = it }
     }
