@@ -5,11 +5,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.toList
+import me.proton.drive.sdk.ProtonSdkError
 import me.proton.drive.sdk.entity.AvailableNameTarget
 import me.proton.drive.sdk.entity.FileDownloaderRequest
 import me.proton.drive.sdk.entity.FileNode
 import me.proton.drive.sdk.entity.FileUploaderRequest
 import me.proton.drive.sdk.entity.FolderNode
+import me.proton.drive.sdk.entity.IdentifiedResult
 import me.proton.drive.sdk.entity.Node
 import me.proton.drive.sdk.entity.NodeUid
 import java.io.ByteArrayInputStream
@@ -62,7 +64,16 @@ class DriveDocuments(private val drive: DriveClientProvider, private val offline
         val client = drive.get()
         val uids = client.enumerateFolderChildrenNodeUids(NodeUid(folderId)).toList()
         if (uids.isEmpty()) return emptyList()
-        return client.enumerateNodes(uids).toList().filter { it.trashTime == null }.map(::remember)
+        return client.enumerateNodes(uids).toList()
+            .mapNotNull { result ->
+                when (result) {
+                    is IdentifiedResult.Success -> result.value
+                    is IdentifiedResult.Failure ->
+                        if (result.error.error?.additionalData is ProtonSdkError.Data.NodeNotFound) null else throw result.error
+                }
+            }
+            .filter { it.trashTime == null }
+            .map(::remember)
     }
 
     /** Whether [id] sits anywhere below [ancestorId], following parents through the cache. */

@@ -15,7 +15,7 @@ browser = "1.10.0"
 # Proton Drive SDK (Kotlin binding over the C# core). The OpenPGP library is a
 # runtime-scoped dependency in the SDK's POM, so it is declared explicitly to be
 # usable for unlocking account keys.
-protonDriveSdk = "0.34.0"
+protonDriveSdk = "0.36.0"
 protonGolib = "2.10.0-2"
 
 [libraries]
